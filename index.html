@@ -45,8 +45,8 @@ input,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:
 body:not(.v-home) #bar{display:none!important}
 #sheet,#admin{z-index:20}
 #ban{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;background:#1c8a3c;color:#fff;padding:14px;border-radius:14px;z-index:40;font-weight:700;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}.chip{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;background:#fdeee0;color:#b34700}
-  </style>
-  </head>
+</style>
+</head>
 <body class="v-home">
 <header id="hdr"><div class="logo"><b style="font-size:30px;color:#0b2a5b">One</b><b style="font-size:30px;color:#f26a0f">kart</b> <span style="color:#0b2a5b;font-size:12px;letter-spacing:2px">MORE FOR YOU</span></div><h1 id="store" style="display:none"></h1><p>Fresh chicken &amp; fish at your door</p><div class="chips"><span>⚡ 1-hour delivery</span><span>🥩 Fresh daily</span><span>💵 Pay on delivery</span></div><button class="sec" id="adminBtn" style="display:none" onclick="openAdmin()">⚙ Owner: set prices</button></header>
 <div id="home"><div class="tabs" id="tabs"></div>
@@ -71,7 +71,7 @@ body:not(.v-home) #bar{display:none!important}
 <button class="pri" onclick="saveAdmin()">Save for all customers</button>
 </div>
 <script>
-  // ===== EDIT THESE =====
+// ===== EDIT THESE =====
 var STORE="Onekart";
 var OWNER_PHONE="918486970015"; // country code + number, no + or spaces
 var PRODUCTS=[
@@ -127,9 +127,11 @@ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 }
 function reorder(i){cart={};OH[i].items.forEach(function(x){cart[x.id]=x.q});render();openSheet()}
 function drawAcct(){
-$("page").innerHTML='<h2>My account</h2><label>Name</label><input value="'+esc(F.nm)+'" oninput="F.nm=this.value"><label>Phone number</label><input type="tel" value="'+esc(F.ph)+'" oninput="F.ph=this.value"><label>Saved delivery address</label><textarea rows="3" oninput="F.ad=this.value">'+esc(F.ad)+'</textarea><button class="pri" style="margin-top:12px" onclick="saveAcct()">Save details</button><div id="amsg2" style="color:var(--mu);margin:6px 0"></div><a class="sec" style="text-decoration:none;display:block;text-align:center;margin-top:14px" href="tel:+'+OWNER_PHONE+'">📞 Call Onekart</a>'+(isOwner?'<button class="sec" style="margin-top:12px;width:100%" onclick="openAdmin()">⚙ Owner: set prices &amp; photos</button><button class="sec" style="margin-top:8px;width:100%" onclick="FB.logout()">Owner sign out</button>':'')+'<p style="color:var(--mu);text-align:center;margin-top:28px">Onekart · More for you</p>'+(isOwner?'':'<p style="text-align:center"><a href="#" style="color:var(--mu);font-size:13px" onclick="FB.login();return false">Owner login</a></p>');
+$("page").innerHTML='<h2>My account</h2><label>Name</label><input value="'+esc(F.nm)+'" oninput="F.nm=this.value"><label>Phone number</label><input type="tel" value="'+esc(F.ph)+'" oninput="F.ph=this.value"><label>Saved delivery address</label><textarea rows="3" oninput="F.ad=this.value">'+esc(F.ad)+'</textarea><button class="pri" style="margin-top:12px" onclick="saveAcct()">Save details</button><div id="amsg2" style="color:var(--mu);margin:6px 0"></div><a class="sec" style="text-decoration:none;display:block;text-align:center;margin-top:14px" href="tel:+'+OWNER_PHONE+'">📞 Call Onekart</a>'+(isOwner?'<button class="sec" style="margin-top:12px;width:100%" onclick="openAdmin()">⚙ Owner: set prices &amp; photos</button><button class="sec" style="margin-top:8px;width:100%" onclick="FB.logout()">Owner sign out</button>':'')+'<p style="color:var(--mu);text-align:center;margin-top:28px">Onekart · More for you</p>'+(isOwner?'':'<p style="text-align:center"><a href="#" style="color:var(--mu);font-size:13px" onclick="showLogin();return false">Owner login</a></p>');
 }
 function saveAcct(){try{localStorage.setItem("nm",F.nm);localStorage.setItem("ph",F.ph);localStorage.setItem("ad",F.ad)}catch(e){}$("amsg2").textContent="✓ Saved"}
+function showLogin(){$("page").innerHTML='<h2>Owner login</h2><label>Email</label><input id="oe" type="email" autocomplete="username"><label>Password</label><input id="op" type="password" autocomplete="current-password"><div id="oerr" style="color:#d33;margin:8px 0"></div><button class="pri" onclick="doLogin()">Sign in</button><button class="sec" onclick="drawAcct()">← Back</button>'}
+function doLogin(){var e=$("oe").value.trim(),p=$("op").value;if(!e||!p){$("oerr").textContent="Enter your email and password.";return}$("oerr").textContent="Signing in…";FB.login(e,p).catch(function(){$("oerr").textContent="Wrong email or password."})}
 function cats(){return PRODUCTS.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)==i})}
 function render(){
 $("tabs").innerHTML=cats().map(function(c){return '<button class="'+(c==cat?'on':'')+'" onclick="cat=\''+c+'\';render()">'+ic(c)+' '+esc(c)+'</button>'}).join("");
@@ -182,8 +184,8 @@ var items=[];PRODUCTS.forEach(function(p){var q=cart[p.id]||0;if(q)items.push({i
 var o={id:"FC"+String(Date.now()).slice(-6)+Math.floor(Math.random()*90+10),t:Date.now(),uid:ME,status:"New",name:F.nm,phone:F.ph,addr:F.ad,map:loc||"",items:items,total:total()};
 $("cerr").textContent="Sending your order…";
 FB.placeOrder(o).then(function(){oid=o.id;cart={};render();step=4;drawSheet()}).catch(function(){$("cerr").textContent="Could not send the order. Please check your internet and try again."});
-  }
-  render();
+}
+render();
 // ---- Owner price editing (shared through db) ----
 var ref=null,draft=[];
 function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
@@ -217,7 +219,7 @@ function fbErr(m){alert(m)}
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInAnonymously,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInAnonymously,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,deleteDoc,updateDoc,onSnapshot,query,where} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const OWNER_EMAIL="bikrantroy302@gmail.com";
 const app=initializeApp({apiKey:"AIzaSyAMpCNQq-5WhSt70nj0h84V4-iMeWIV7bg",authDomain:"onekart-e2a0a.firebaseapp.com",projectId:"onekart-e2a0a",storageBucket:"onekart-e2a0a.firebasestorage.app",messagingSenderId:"77344188721",appId:"1:77344188721:web:7ec0013e2b787ae5962810"});
@@ -226,7 +228,7 @@ let subs=[];const noop=()=>{};
 onAuthStateChanged(auth,u=>{
 subs.forEach(f=>f());subs=[];
 if(!u){signInAnonymously(auth).catch(()=>window.fbErr("Could not connect. Please check your internet."));return}
-const owner=!!u.email&&u.emailVerified&&u.email.toLowerCase()===OWNER_EMAIL.toLowerCase();
+const owner=!!u.email&&u.email.toLowerCase()===OWNER_EMAIL.toLowerCase();
 window.setMe(u.uid,owner);
 subs.push(onSnapshot(collection(db,"products"),s=>window.onProducts(s.docs.map(d=>d.data())),noop));
 subs.push(onSnapshot(doc(db,"settings","shop"),s=>s.exists()&&window.onSettings(s.data()),noop));
@@ -237,7 +239,7 @@ window.FB={
 placeOrder:o=>setDoc(doc(db,"orders",o.id),o),
 setStatus:(id,st)=>updateDoc(doc(db,"orders",id),{status:st}),
 saveCatalog:async(list,phone,removed)=>{await Promise.all([...list.map((p,i)=>setDoc(doc(db,"products",String(p.id)),{id:p.id,cat:p.cat,name:p.name,unit:p.unit,price:p.price,img:p.img||"",ord:i})),...removed.map(id=>deleteDoc(doc(db,"products",String(id)))),setDoc(doc(db,"settings","shop"),{phone})])},
-login:async()=>{try{const r=await signInWithPopup(auth,new GoogleAuthProvider());if(!r.user.email||r.user.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()){await signOut(auth);window.fbErr("This Google account is not the owner account.")}}catch(e){window.fbErr("Sign-in was cancelled or failed.")}},
+login:async(e,p)=>{const r=await signInWithEmailAndPassword(auth,e,p);if(!r.user.email||r.user.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()){await signOut(auth);throw new Error("x")}},
 logout:()=>signOut(auth)
 };
 </script>
